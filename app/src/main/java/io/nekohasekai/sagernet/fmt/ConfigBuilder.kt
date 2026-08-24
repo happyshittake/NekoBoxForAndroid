@@ -2,6 +2,7 @@ package io.nekohasekai.sagernet.fmt
 
 import android.widget.Toast
 import io.nekohasekai.sagernet.*
+import io.nekohasekai.sagernet.bg.CloudflaredRunner
 import io.nekohasekai.sagernet.bg.VpnService
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.database.ProxyEntity
@@ -335,6 +336,13 @@ fun buildConfig(
                 } else {
                     // internal outbound
 
+                    // SSH through Cloudflare Access needs the cloudflared
+                    // access-tcp forwarder running; register it so BoxInstance
+                    // spawns the process in launch().
+                    if (bean is SSHBean && bean.useCloudflareAccess == true) {
+                        externalChainMap[mkPort()] = proxyEntity
+                    }
+
                     currentOutbound = when (bean) {
                         is ConfigBean -> CustomSingBoxOption(bean.config)
 
@@ -408,6 +416,13 @@ fun buildConfig(
                 // For external proxy software, their traffic must goes to v2ray-core to use protected fd.
                 bean.finalAddress = bean.serverAddress
                 bean.finalPort = bean.serverPort
+                if (bean is SSHBean && bean.useCloudflareAccess == true) {
+                    // sing-box would resolve the Access hostname with the local
+                    // resolver before dialing; the cloudflared forwarder does the
+                    // real resolution instead, so use the loopback endpoint here.
+                    bean.finalAddress = LOCALHOST
+                    bean.finalPort = CloudflaredRunner.portFor(bean.serverAddress, bean.serverPort)
+                }
                 if (bean.canMapping() && proxyEntity.needExternal()) {
                     // With ss protect, don't use mapping
                     var needExternal = true

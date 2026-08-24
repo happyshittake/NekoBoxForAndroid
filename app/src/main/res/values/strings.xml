@@ -442,6 +442,8 @@
     <string name="app_statistics_disabled">App Traffic statistics disabled</string>
     <string name="ssh_auth_type_none">None</string>
     <string name="ssh_public_key">Public Key</string>
+    <string name="ssh_cloudflare_access">Cloudflare Access (cloudflared)</string>
+    <string name="ssh_cloudflare_access_summary">Connect through Cloudflare Access using the embedded cloudflared binary (replaces ProxyCommand cloudflared access ssh). Use the Access-protected hostname as the server address.</string>
     <string name="ssh_private_key">Private Key</string>
     <string name="ssh_private_key_passphrase">Private Key Passphrase</string>
     <string name="translate_platform">Translate Platform</string>

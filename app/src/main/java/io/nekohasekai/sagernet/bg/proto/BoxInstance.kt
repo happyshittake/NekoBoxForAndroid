@@ -1,8 +1,10 @@
 package io.nekohasekai.sagernet.bg.proto
 
+import android.os.Build
 import android.os.SystemClock
 import io.nekohasekai.sagernet.SagerNet
 import io.nekohasekai.sagernet.bg.AbstractInstance
+import io.nekohasekai.sagernet.bg.CloudflaredRunner
 import io.nekohasekai.sagernet.bg.GuardedProcessPool
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.database.ProxyEntity
@@ -14,6 +16,7 @@ import io.nekohasekai.sagernet.fmt.mieru.MieruBean
 import io.nekohasekai.sagernet.fmt.mieru.buildMieruConfig
 import io.nekohasekai.sagernet.fmt.naive.NaiveBean
 import io.nekohasekai.sagernet.fmt.naive.buildNaiveConfig
+import io.nekohasekai.sagernet.fmt.ssh.SSHBean
 import io.nekohasekai.sagernet.fmt.trojan_go.TrojanGoBean
 import io.nekohasekai.sagernet.fmt.trojan_go.buildTrojanGoConfig
 import io.nekohasekai.sagernet.ktx.*
@@ -93,6 +96,25 @@ abstract class BoxInstance(
         // TODO move, this is not box
         val cacheDir = File(SagerNet.application.cacheDir, "tmpcfg")
         cacheDir.mkdirs()
+
+        // Start cloudflared access-tcp forwarders for SSH profiles that go
+        // through Cloudflare Access (replaces `ProxyCommand cloudflared access ssh`).
+        for ((chain) in config.externalIndex) {
+            chain.entries.forEach { (_, profile) ->
+                val bean = profile.requireBean()
+                if (bean is SSHBean && bean.useCloudflareAccess == true) {
+                    val localPort = CloudflaredRunner.portFor(bean.serverAddress, bean.serverPort)
+                    if (!CloudflaredRunner.isAvailable()) {
+                        error("cloudflared binary not available for ${Build.SUPPORTED_ABIS[0]}")
+                    }
+                    Logs.d("cloudflared: forwarding ${bean.serverAddress} via 127.0.0.1:$localPort")
+                    processes.start(
+                        CloudflaredRunner.buildCommand(bean.serverAddress, localPort),
+                        CloudflaredRunner.buildEnv(),
+                    )
+                }
+            }
+        }
 
         for ((chain) in config.externalIndex) {
             chain.entries.forEachIndexed { index, (port, profile) ->

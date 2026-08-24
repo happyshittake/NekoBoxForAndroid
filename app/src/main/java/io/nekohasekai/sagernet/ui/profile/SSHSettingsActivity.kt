@@ -24,6 +24,7 @@ class SSHSettingsActivity : ProfileSettingsActivity<SSHBean>() {
         DataStore.serverPrivateKey = privateKey
         DataStore.serverPassword1 = privateKeyPassphrase
         DataStore.serverCertificates = publicKey
+        DataStore.serverUseCloudflareAccess = useCloudflareAccess
     }
 
     override fun SSHBean.serialize() {
@@ -44,6 +45,7 @@ class SSHSettingsActivity : ProfileSettingsActivity<SSHBean>() {
             }
         }
         publicKey = DataStore.serverCertificates
+        useCloudflareAccess = DataStore.serverUseCloudflareAccess
     }
 
     override fun PreferenceFragmentCompat.createPreferences(

@@ -18,3 +18,8 @@ jniLibs/
 
 # submodules
 /external
+
+# vendored build tools
+libcore/gomobile/
+libcore/.build/
+app/libs/libcore.aar

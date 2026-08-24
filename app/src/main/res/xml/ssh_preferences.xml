@@ -55,6 +55,12 @@
             app:key="serverCertificates"
             app:title="@string/ssh_public_key"
             app:useSimpleSummaryProvider="true" />
+
+        <SwitchPreferenceCompat
+            app:icon="@drawable/ic_baseline_vpn_key_24"
+            app:key="serverUseCloudflareAccess"
+            app:summary="@string/ssh_cloudflare_access_summary"
+            app:title="@string/ssh_cloudflare_access" />
     </PreferenceCategory>
 
 
